@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'auth.login.title'|trans }} - HelpDesk</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Login CSS (Unified with Registration Flow) -->
+    <link rel="stylesheet" href="{{ asset('css/login.css') }}?v=globe_hover">
+</head>
+<body>
+
+    <!-- Language Switcher Container -->
+    <div class="language-switcher-container">
+         <div class="globe-icon">
+            <i class="fas fa-globe"></i>
+        </div>
+        <div class="lang-menu">
+            <a href="{{ path('change_locale', {'locale': 'fr'}) }}" class="lang-item {% if app.request.locale == 'fr' %}active{% endif %}">FR</a>
+            <a href="{{ path('change_locale', {'locale': 'en'}) }}" class="lang-item {% if app.request.locale == 'en' %}active{% endif %}">EN</a>
+        </div>
+    </div>
+
+    <div class="login-container">
+        <!-- LEFT SIDE: Purple Brand -->
+        <div class="left-side d-none d-md-flex flex-column text-center p-5">
+             <i class="fa-solid fa-headset mb-4" style="font-size: 4rem; color: #e9d5ff;"></i>
+             <h1 class="fw-bold display-4 mb-3">{{ 'auth.login.title'|trans }}</h1>
+             <p class="lead" style="color: rgba(255,255,255,0.9);">{{ 'auth.login.subtitle'|trans }}</p>
+        </div>
+
+        <!-- RIGHT SIDE: White bg with Dark Card -->
+        <div class="right-side">
+            <div class="login-card">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold">{{ 'form.sign_in'|trans }}</h3>
+                </div>
+
+                <!-- Optional Error Banner mapped to dark theme -->
+                {% if error %}
+                    <div class="alert alert-danger mb-4 py-2" style="background: rgba(220, 53, 69, 0.2); color: #ffadad; border: none;">
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
+
+                <!-- Native Symfony Login Form -->
+                <form method="post">
+                    <div class="mb-3">
+                        <input type="email" value="{{ last_username }}" name="email" id="inputEmail" 
+                               class="form-control" placeholder="{{ 'form.email'|trans }}" autocomplete="email" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="password" name="password" id="inputPassword" 
+                               class="form-control" placeholder="{{ 'form.password'|trans }}" autocomplete="current-password" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember_me" name="_remember_me">
+                            <label class="form-check-label" for="remember_me">
+                                {{ 'form.remember_me'|trans }}
+                            </label>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <button type="submit" class="btn-purple">
+                        {{ 'form.sign_in'|trans }}
+                    </button>
+                    
+                    <div class="text-center mt-4">
+                        <small class="text-muted" style="color: #cfcfcf !important;">
+                            {{ 'auth.no_account'|trans }} 
+                            <a href="{{ path('app_register') }}" class="text-purple fw-bold">{{ 'auth.sign_up'|trans }}</a>
+                        </small>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

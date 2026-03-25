@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}User Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR USER -->
+    <aside class="sidebar">
+        <h2>User Panel</h2>
+
+        <ul>
+            <li>
+                <a href="{{ path('ticket_index') }}">🎫 My Tickets</a>
+            </li>
+
+            <li>
+                <a href="{{ path('ticket_new') }}">➕ Create Ticket</a>
+            </li>
+
+            <li>
+                <a href="{{ path('user_settings') }}">⚙️ Settings</a>
+            </li>
+
+            <li>
+                <a href="{{ path('app_logout') }}">🚪 Logout</a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+        {% block body %}{% endblock %}
+    </main>
+
+</div>
+
+</body>
+</html>

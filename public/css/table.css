@@ -1,0 +1,203 @@
+/* ===== FILTER BAR ===== */
+.filter-bar {
+    margin: 20px 0;
+}
+
+.filter-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.filter-form input,
+.filter-form select {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #f1f1f5;
+    font-size: 14px;
+}
+
+.filter-form input:focus,
+.filter-form select:focus {
+    outline: 2px solid #8b5cf6;
+}
+
+/* ===== TABLE ===== */
+.table-wrapper {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.tickets-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tickets-table th {
+    text-align: left;
+    padding: 14px;
+    background: #f5f3ff;
+    color: #4c1d95;
+    font-weight: 600;
+}
+
+.tickets-table td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+/* ===== STATUS BADGE ===== */
+.badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-open {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-in_progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-closed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* ===== ACTIONS ===== */
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.actions .action {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.actions .view {
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+.actions .edit {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.actions .delete {
+    background: #fee2e2;
+    color: #991b1b;
+}
+/* ===== FILTER CARD (INSPIRED UI) ===== */
+.filter-bar {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+}
+
+.filter-form {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filter-form input,
+.filter-form select {
+    background: #f6f7fb;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 14px;
+    min-width: 220px;
+}
+
+.filter-form input::placeholder {
+    color: #9ca3af;
+}
+
+.filter-form input:focus,
+.filter-form select:focus {
+    outline: 2px solid #8b5cf6;
+    background: #ffffff;
+}
+
+.filter-form button {
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+    color: white;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+/* ===== TABLE CARD ===== */
+.table-wrapper {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+}
+
+.tickets-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+.tickets-table thead th {
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px;
+}
+
+.tickets-table tbody tr {
+    background: #f9fafb;
+    border-radius: 14px;
+}
+
+.tickets-table tbody tr:hover {
+    background: #f3f4f6;
+}
+
+.tickets-table td {
+    padding: 16px;
+    font-size: 14px;
+}
+/* ===== STATUS BADGES (PASTEL) ===== */
+.badge-open {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-in_progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-closed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}

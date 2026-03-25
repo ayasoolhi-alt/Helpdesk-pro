@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}HelpDesk{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+</head>
+<body>
+
+<div class="dashboard">
+    {% include 'layout/sidebar.html.twig' %}
+
+    <div class="content">
+        {% block body %}{% endblock %}
+    </div>
+</div>
+
+</body>
+</html>

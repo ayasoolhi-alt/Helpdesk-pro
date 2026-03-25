@@ -1,0 +1,101 @@
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #f5f6fa;
+    font-family: 'Inter', system-ui, sans-serif;
+    padding-left: 0;
+    /* Align with no fixed sidebar */
+}
+
+/* LAYOUT */
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR (Original Simple) */
+.sidebar {
+    width: 240px;
+    background: #1e1f26;
+    color: #fff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.sidebar h2 {
+    margin-bottom: 30px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.sidebar ul.menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul.menu li {
+    margin-bottom: 8px;
+}
+
+.sidebar ul.menu li a {
+    color: #cfd2dc;
+    text-decoration: none;
+    display: block;
+    padding: 10px 15px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    font-size: 0.95rem;
+}
+
+.sidebar ul.menu li a:hover,
+.sidebar ul.menu li a.active {
+    background: #4f46e5;
+    color: #fff;
+    text-decoration: none;
+}
+
+.sidebar .separator {
+    margin: 20px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* CONTENT */
+.content,
+.main-content {
+    flex: 1;
+    padding: 30px;
+}
+
+/* HELPERS */
+.card {
+    border: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    background: white;
+}
+
+.btn-primary {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+}
+
+.btn-primary:hover {
+    background-color: #4338ca;
+    border-color: #4338ca;
+}
+
+/* Auth Layout Override */
+.auth-layout {
+    margin-left: 0 !important;
+    padding: 0 !important;
+}

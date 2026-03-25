@@ -1,0 +1,71 @@
+{% extends 'user/base.html.twig' %}
+
+{% block title %}My Tickets{% endblock %}
+
+{% block body %}
+<h1>My Tickets</h1>
+
+<a href="{{ path('ticket_new') }}">
+    ➕ Create Ticket
+</a>
+
+<br><br>
+
+<form method="get">
+    <input type="text"
+           name="title"
+           placeholder="Search by title"
+           value="{{ title ?? '' }}">
+
+    <select name="status">
+        <option value="">-- All Status --</option>
+        <option value="OPEN">Open</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="CLOSED">Closed</option>
+    </select>
+
+    <button type="submit">Search</button>
+</form>
+
+<br>
+
+<table border="1" cellpadding="10" width="100%">
+    <tr>
+        <th>Title</th>
+        <th>Status</th>
+        <th>Priority</th>
+        <th>Description</th>
+        <th>Created At</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for ticket in tickets %}
+        <tr>
+            <td>{{ ticket.title }}</td>
+            <td>{{ ticket.status }}</td>
+            <td>{{ ticket.priority }}</td>
+            <td>{{ ticket.description|slice(0, 40) }}...</td>
+            <td>{{ ticket.createdAt|date('Y-m-d H:i') }}</td>
+            <td class="actions text-center align-middle">
+                <div class="d-flex justify-content-center align-items-center">
+                    <a href="{{ path('ticket_show', {id: ticket.id}) }}" class="action-pill action-pill-view">
+                        View
+                    </a>
+                    <a href="{{ path('ticket_edit', {id: ticket.id}) }}" class="action-pill action-pill-edit">
+                        Edit
+                    </a>
+                    <a href="{{ path('ticket_delete', {id: ticket.id}) }}"
+                       onclick="return confirm('Delete this ticket?')"
+                       class="action-pill action-pill-delete">
+                        Delete
+                    </a>
+                </div>
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="6">No tickets found</td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}

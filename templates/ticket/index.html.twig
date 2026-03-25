@@ -1,0 +1,155 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/table.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="d-flex align-items-center mb-4 pb-2 border-bottom">
+    <h1 class="h3 fw-bold mb-0 text-dark"><i class="fa-solid fa-ticket me-2 text-primary"></i> Assigned to Me</h1>
+</div>
+
+
+<div class="filter-bar big-filter">
+    <form method="get" class="filter-form">
+
+        {# 🔍 Recherche par ID ou Title #}
+        <input type="text"
+               name="q"
+               placeholder="Search by Title"
+               value="{{ app.request.get('q') }}">
+
+        {# 🏷️ Filtrage par status #}
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            <option value="OPEN" {{ app.request.get('status') == 'OPEN' ? 'selected' : '' }}>
+                Open
+            </option>
+            <option value="IN_PROGRESS" {{ app.request.get('status') == 'IN_PROGRESS' ? 'selected' : '' }}>
+                In progress
+            </option>
+            <option value="CLOSED" {{ app.request.get('status') == 'CLOSED' ? 'selected' : '' }}>
+                Closed
+            </option>
+        </select>
+
+        {# 📅 Filtrage par date #}
+        <select name="date">
+            <option value="">Toutes les dates</option>
+            <option value="today" {{ app.request.get('date') == 'today' ? 'selected' : '' }}>
+                Aujourd’hui
+            </option>
+            <option value="week" {{ app.request.get('date') == 'week' ? 'selected' : '' }}>
+                Cette semaine
+            </option>
+            <option value="month" {{ app.request.get('date') == 'month' ? 'selected' : '' }}>
+                Ce mois
+            </option>
+            <option value="year" {{ app.request.get('date') == 'year' ? 'selected' : '' }}>
+                Cette année
+            </option>
+        </select>
+
+        <button type="submit" class="btn-primary">
+            🔍 Rechercher
+        </button>
+
+    </form>
+</div>
+
+
+<br>
+
+    <style>
+        /* Force all table text to be black */
+        table, th, td, tr { color: #000000 !important; }
+        .table td, .table th { color: #000000 !important; vertical-align: middle; }
+        .badge-category { background-color: #6f42c1 !important; color: white !important; padding: 5px; border-radius: 5px; }
+    </style>
+
+    <div class="table-wrapper">
+         <table class="tickets-table">
+            <thead>
+                <tr>
+                    <th>{{ 'ticket.title'|trans }}</th>
+                    <th>{{ 'ticket.status'|trans }}</th>
+                    <th>{{ 'ticket.priority'|trans }}</th>
+                    <th>Category</th>
+                    <th>Files</th>
+                    <th>{{ 'ticket.description'|trans }}</th>
+                    <th>{{ 'ticket.created_at'|trans }}</th>
+                    <th>{{ 'ticket.actions'|trans }}</th>
+                </tr>
+            </thead>
+    
+            <tbody>
+            {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket.title }}</td>
+    
+                    <td>
+                        <span class="badge badge-{{ ticket.status|lower }}">
+                            {{ ('status.' ~ ticket.status|lower)|trans }}
+                        </span>
+                    </td>
+    
+                    <td>
+                        {% set badgeClass = 'bg-secondary' %}
+                        {% if ticket.priority == 'High' %}
+                            {% set badgeClass = 'bg-danger' %}
+                        {% elseif ticket.priority == 'Medium' %}
+                            {% set badgeClass = 'bg-warning text-dark' %}
+                        {% elseif ticket.priority == 'Low' %}
+                            {% set badgeClass = 'bg-info text-dark' %}
+                        {% endif %}
+                        <span class="badge {{ badgeClass }}">{{ ticket.priority }}</span>
+                    </td>
+                    <td>
+                        <span class="badge-category">
+                            {{ ticket.ticketCategory.name|default('N/A') }}
+                        </span>
+                    </td>
+                    <td>
+                    {% if ticket.filename %}
+                        <a href="{{ asset('uploads/tickets/' ~ ticket.filename) }}" target="_blank">
+                            View
+                        </a>
+                    {% endif %}
+                </td>
+                <td>{{ ticket.description|slice(0, 40) }}...</td>
+                <td>{{ ticket.createdAt|date('Y-m-d H:i') }}</td>
+
+              <td class="actions text-center align-middle">
+                  <div class="d-flex justify-content-center align-items-center">
+                      <a href="{{ path('ticket_show', {id: ticket.id}) }}" class="action-pill action-pill-view">
+                          {{ 'action.view'|trans }}
+                      </a>
+                  
+                      {% if ticket.status == 'OPEN' %}
+                          <a href="{{ path('ticket_edit', {id: ticket.id}) }}" class="action-pill action-pill-edit">
+                              {{ 'action.edit'|trans }}
+                          </a>
+                  
+                          <a href="{{ path('ticket_delete', {id: ticket.id}) }}"
+                             onclick="return confirm('{{ 'action.confirm_delete'|trans }}')"
+                             class="action-pill action-pill-delete">
+                              {{ 'action.delete'|trans }}
+                          </a>
+                      {% endif %}
+                  </div>
+              </td>
+
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">
+                    {{ 'ticket.no_results'|trans }}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+</div>
+
+{% endblock %}

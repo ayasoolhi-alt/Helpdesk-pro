@@ -1,0 +1,608 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block body %}
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css' rel='stylesheet' />
+    
+    <style>
+        :root {
+            --pastel-blue: #e3f2fd;
+            --pastel-green: #e8f5e9;
+            --pastel-pink: #fce4ec;
+            --pastel-purple: #f3e5f5;
+            --text-dark: #2c3e50;
+        }
+        
+        body { background-color: #f8f9fa; }
+
+        .card-analytics {
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-analytics:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--text-dark); line-height: 1.2; }
+        .stat-label { font-size: 0.85rem; color: #6c757d; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .bg-pastel-blue { background-color: var(--pastel-blue); }
+        .bg-pastel-green { background-color: var(--pastel-green); }
+        .bg-pastel-pink { background-color: var(--pastel-pink); }
+        .bg-pastel-purple { background-color: var(--pastel-purple); }
+
+        .chart-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            background: #fff;
+            margin-bottom: 0; 
+            height: 100%; 
+            overflow: hidden;
+        }
+        .chart-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            background-color: #fff;
+        }
+        .chart-title { font-weight: 700; font-size: 1rem; color: var(--text-dark); margin: 0; }
+
+        /* FullCalendar Customization */
+        #calendar { min-height: 550px; }
+        .fc .fc-toolbar-title { font-size: 1.2rem; font-weight: 600; color: var(--text-dark); }
+        .fc .fc-button-primary { background-color: #6f42c1; border-color: #6f42c1; font-weight: 500; }
+        .fc .fc-button-primary:hover { background-color: #5a32a3; border-color: #5a32a3; }
+        .fc-theme-standard td, .fc-theme-standard th { border-color: #f0f0f0; }
+        
+        /* Tables */
+        .table-custom th { font-weight: 600; color: #adb5bd; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #f0f0f0; padding-top: 1rem; padding-bottom: 1rem;}
+        .table-custom td { vertical-align: middle; border-bottom: 1px solid #f8f9fa; padding-top: 1rem; padding-bottom: 1rem; }
+        
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: #495057; font-weight: bold; margin-right: 12px; }
+        
+        .badge-soft-success { background-color: rgba(25, 135, 84, 0.1); color: #198754; }
+        .badge-soft-warning { background-color: rgba(255, 193, 7, 0.1); color: #ffc107; }
+        .badge-soft-info { background-color: rgba(13, 202, 240, 0.1); color: #0dcaf0; }
+        .badge-soft-danger { background-color: rgba(220, 53, 69, 0.1); color: #dc3545; }
+    </style>
+
+    <!-- Local CSS for the Custom Header Elements -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&display=swap');
+
+        .greeting-text {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #1a202c;
+            letter-spacing: -0.5px;
+        }
+        .greeting-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e2e8f0;
+        }
+        .greeting-avatar-placeholder {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f3e8ff, #e9d5ff);
+            color: #7e22ce;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: 2px solid #e2e8f0;
+        }
+        
+        /* Modern Icon Buttons */
+        .top-action-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            background-color: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .top-action-btn:hover, .top-action-btn:focus {
+            background-color: #f1f5f9; /* Soft hover circle */
+            color: #0f172a;
+        }
+
+        /* Dark Mode Inheritance */
+        body.dark-mode .greeting-text { color: #f8fafc; }
+        body.dark-mode .greeting-avatar, body.dark-mode .greeting-avatar-placeholder { border-color: #334155; }
+        body.dark-mode .greeting-avatar-placeholder { background: linear-gradient(135deg, #1e293b, #334155); color: #c084fc; }
+        body.dark-mode .top-action-btn { color: #94a3b8; }
+        body.dark-mode .top-action-btn:hover { background-color: #334155; color: #f8fafc; }
+
+        /* --- Hover Dropdown Menu Engineering --- */
+        .hover-dropdown:hover .dropdown-menu {
+            display: block; /* Overrides Bootstrap requirement for clicking */
+            animation: fadeInDropdown 0.2s ease forwards;
+        }
+        .hover-dropdown .dropdown-menu {
+            border-radius: 12px;
+            min-width: 60px; /* Extremely constrained width for 'EN' */
+            padding: 8px;
+        }
+        
+        @keyframes fadeInDropdown {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Minimalist Language Box Links --- */
+        .lang-item {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-align: center;
+            border-radius: 8px !important; /* Thickly rounded buttons */
+            padding: 8px 0;
+            margin-bottom: 4px; /* Separation between choices */
+            color: #64748b;
+            transition: all 0.2s ease;
+        }
+        .lang-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* Language Active/Hover States */
+        .lang-item.active {
+            background-color: #6f42c1 !important; /* Theme purple */
+            color: #ffffff !important;
+        }
+        .lang-item:not(.active):hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Dark Mode Menu Overrides */
+        body.dark-mode .lang-item { color: #94a3b8; }
+        body.dark-mode .lang-item:not(.active):hover { background-color: #334155; color: #f8fafc; }
+    </style>
+
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-5 mt-2">
+        
+        <!-- Left: Personalized Greeting & Avatar -->
+        <div class="d-flex align-items-center gap-3">
+            {% if app.user and app.user.avatar %}
+                <img src="{{ asset('uploads/avatars/' ~ app.user.avatar) }}" alt="Avatar" class="greeting-avatar shadow-sm">
+            {% else %}
+                <div class="greeting-avatar-placeholder shadow-sm">
+                    {{ app.user ? app.user.fullName|first|upper : '?' }}
+                </div>
+            {% endif %}
+            
+            <div>
+                <h1 class="h4 mb-0 fw-bold greeting-text">
+                    Hello, {{ app.user ? app.user.fullName : 'Guest' }}!
+                </h1>
+                <span class="text-muted small">{{ 'dashboard.subtitle'|trans }}</span>
+            </div>
+        </div>
+
+        <!-- Right: Top Actions & Date -->
+        <div class="d-flex align-items-center gap-2">
+            
+            <!-- Theme Toggle Icon (Dynamically Sun/Moon from Database UI State) -->
+            <button id="theme-toggle-btn" class="top-action-btn border-0" data-bs-toggle="tooltip" title="Toggle Theme">
+                {% if app.user and app.user.theme == 'dark' %}
+                    <i class="fa-solid fa-moon"></i>
+                {% else %}
+                    <i class="fa-solid fa-sun"></i>
+                {% endif %}
+            </button>
+            
+            <!-- Quick Language Switcher Dropdown (Globe with Hover Menu) -->
+            <div class="dropdown hover-dropdown">
+                
+                <button class="top-action-btn border-0" type="button" data-bs-toggle="dropdown" title="Change Language" style="border: none;">
+                    <i class="fa-solid fa-globe"></i>
+                </button>
+                
+                <!-- Dropping down highly styled, rounded EN/FR boxes -->
+                <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2 mt-2">
+                    <a class="dropdown-item lang-item {% if app.request.locale == 'en' %}active{% endif %}" href="{{ path('change_locale', {'locale': 'en'}) }}">
+                        EN
+                    </a>
+                    <a class="dropdown-item lang-item {% if app.request.locale == 'fr' %}active{% endif %}" href="{{ path('change_locale', {'locale': 'fr'}) }}">
+                        FR
+                    </a>
+                </div>
+            </div>
+
+            <!-- Vertical Divider -->
+            <div class="vr mx-2 text-muted opacity-25" style="height: 24px;"></div>
+
+            <!-- Live Date Badge -->
+            <span class="badge bg-white text-dark shadow-sm border p-2 px-3 fw-medium d-flex align-items-center" style="font-size: 0.85rem;">
+                <i class="far fa-clock me-2 text-primary"></i> 
+                {{ "now"|date('dashboard.date_format'|trans) }}
+            </span>
+        </div>
+        
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card-analytics bg-pastel-purple" data-type="total">
+                <div class="stat-label mb-2">{{ 'dashboard.total_tickets'|trans }}</div>
+                <div class="stat-value">{{ totalTickets }}</div>
+                <small class="text-muted opacity-75"><i class="fas fa-ticket-alt me-1"></i> {{ 'dashboard.all_time'|trans }}</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-analytics bg-pastel-pink" data-type="open">
+                <div class="stat-label mb-2">{{ 'dashboard.needs_action'|trans }}</div>
+                <div class="stat-value text-danger">{{ openTickets }}</div>
+                <small class="text-danger opacity-75"><i class="fas fa-exclamation-circle me-1"></i> {{ 'dashboard.open_tickets_stat'|trans }}</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-analytics bg-pastel-green" data-type="closed">
+                <div class="stat-label mb-2">{{ 'dashboard.resolved'|trans }}</div>
+                <div class="stat-value text-success">{{ closedTickets }}</div>
+                <small class="text-success opacity-75"><i class="fas fa-check-circle me-1"></i> {{ 'dashboard.completed'|trans }}</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-analytics bg-pastel-blue" data-type="users">
+                <div class="stat-label mb-2">{{ 'dashboard.system_users'|trans }}</div>
+                <div class="stat-value">{{ activeUsers }}</div>
+                <small class="text-primary opacity-75"><i class="fas fa-users me-1"></i> {{ 'dashboard.active_now'|trans }}</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <!-- Trend Chart -->
+        <div class="col-lg-7">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5 class="chart-title">{{ 'dashboard.trend_chart_title'|trans }}</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div style="height: 300px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Chart -->
+        <div class="col-lg-5">
+             <div class="chart-card">
+                <div class="chart-header d-flex justify-content-between align-items-center">
+                    <h5 class="chart-title">{{ 'dashboard.category_chart_title'|trans }}</h5>
+                </div>
+                <div class="card-body p-4">
+                     <div style="height: 300px;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid Row for Recent Tickets (Left 8) and Calendar (Right 4) -->
+    <div class="row g-4 mb-5">
+        
+        <!-- Left Column: Recent Tickets -->
+        <div class="col-lg-8">
+            <div class="chart-card h-100">
+                <div class="chart-header d-flex justify-content-between align-items-center">
+                    <h5 class="chart-title" style="font-size: 15px;">{{ 'dashboard.recent_tickets'|trans }}</h5>
+                    <a href="{{ path('ticket_index') }}" class="btn btn-sm btn-light text-primary fw-bold" style="font-size: 13px;">{{ 'dashboard.view_all'|trans }}</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-custom mb-0 align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">{{ 'dashboard.id'|trans }}</th>
+                                    <th>{{ 'dashboard.subject'|trans }}</th>
+                                    <th>{{ 'ticket.category'|trans }}</th>
+                                    <th>{{ 'ticket.status'|trans }}</th>
+                                    <th class="text-end pe-4">{{ 'ticket.actions'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ticket in recentTickets %}
+                                    <tr>
+                                        <td class="ps-4 fw-bold text-muted">#{{ ticket.id }}</td>
+                                        <td>
+                                            <span class="fw-medium text-dark">{{ ticket.title|length > 40 ? ticket.title|slice(0, 40) ~ '...' : ticket.title }}</span>
+                                            <div class="small text-muted">{{ ticket.createdAt|date('M d, Y H:i') }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">{{ ticket.ticketCategory.name|default('dashboard.uncategorized'|trans) }}</span>
+                                        </td>
+                                        <td>
+                                            {% if ticket.status == 'open' %}
+                                                <span class="badge badge-soft-warning">{{ 'status.open'|trans }}</span>
+                                            {% elseif ticket.status == 'closed' %}
+                                                <span class="badge badge-soft-success">{{ 'status.closed'|trans }}</span>
+                                            {% else %}
+                                                <span class="badge badge-soft-info">{{ ('status.' ~ ticket.status|lower)|trans }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end pe-4 align-middle">
+                                            <a href="{{ path('ticket_show', {'id': ticket.id}) }}" class="action-pill action-pill-view">
+                                                {{ 'action.view'|trans }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="5" class="text-center py-4 text-muted">{{ 'dashboard.empty_tickets'|trans }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Compact Calendar -->
+        <div class="col-lg-4">
+            <div class="chart-card h-100">
+                <div class="chart-header border-bottom-0 pb-0">
+                    <h5 class="chart-title" style="font-size: 15px;">{{ 'dashboard.ticket_schedule'|trans }}</h5>
+                </div>
+                <div class="card-body p-3">
+                    <style>
+                        #calendar { min-height: 400px; font-size: 12px; }
+                        .fc .fc-toolbar-title { font-size: 1rem; }
+                        .fc-toolbar-chunk:last-child { display: none; } /* Hide view switcher for space */
+                    </style>
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Activity (Bottom) -->
+    <div class="row">
+        <div class="col-12">
+            <div class="chart-card mb-4">
+                <div class="chart-header">
+                    <h5 class="chart-title">{{ 'dashboard.recent_activity'|trans }}</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-custom mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">{{ 'dashboard.user'|trans }}</th>
+                                    <th>{{ 'dashboard.action'|trans }}</th>
+                                    <th class="text-end pe-4">{{ 'dashboard.time'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in recentLogs %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center">
+                                                <div class="user-avatar">
+                                                    {{ log.user.email|first|upper|default('?') }}
+                                                </div>
+                                                <span class="fw-medium text-dark">{{ log.user.email|default('System') }}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if 'created' in log.action|lower or 'added' in log.action|lower %}<span class="badge badge-soft-success me-2">CREATE</span>
+                                            {% elseif 'deleted' in log.action|lower or 'removed' in log.action|lower %}<span class="badge badge-soft-danger me-2">DELETE</span>
+                                            {% elseif 'updated' in log.action|lower or 'edited' in log.action|lower %}<span class="badge badge-soft-warning me-2">UPDATE</span>
+                                            {% elseif 'login' in log.action|lower %}<span class="badge badge-soft-info me-2">LOGIN</span>
+                                            {% else %}<span class="badge bg-light text-dark border me-2">LOG</span>
+                                            {% endif %}
+                                            <span class="text-muted">{{ log.action }}</span>
+                                        </td>
+                                        <td class="text-end pe-4 text-muted small">
+                                            {{ log.createdAt|date('M d, H:i') }}
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="3" class="text-center py-4">{{ 'dashboard.empty_activity'|trans }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Detail Modal -->
+    <div class="modal fade" id="statsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 bg-light">
+                    <h5 class="modal-title fw-bold" id="statsModalTitle">{{ 'dashboard.modal_details'|trans }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4" id="statsModalBody">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">{{ 'dashboard.loading'|trans }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Stats Modal Logic
+            const statsModal = new bootstrap.Modal(document.getElementById('statsModal'));
+            const modalTitle = document.getElementById('statsModalTitle');
+            const modalBody = document.getElementById('statsModalBody');
+
+            document.querySelectorAll('.card-analytics').forEach(card => {
+                card.style.cursor = 'pointer'; // Make generic css apply
+                card.addEventListener('click', function() {
+                    const type = this.getAttribute('data-type');
+                    let title = 'Details';
+                    
+                    if (type === 'total') title = 'All Tickets';
+                    else if (type === 'open') title = 'Open Tickets';
+                    else if (type === 'closed') title = 'Closed Tickets';
+                    else if (type === 'users') title = 'Active System Users';
+
+                    modalTitle.textContent = title;
+                    modalBody.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+                    
+                    statsModal.show();
+
+                    // Fetch data
+                    fetch(`/admin/stats-details/${type}`)
+                        .then(response => response.text())
+                        .then(html => {
+                            modalBody.innerHTML = html;
+                        })
+                        .catch(error => {
+                            modalBody.innerHTML = '<div class="alert alert-danger">Error loading data.</div>';
+                            console.error('Error:', error);
+                        });
+                });
+            });
+
+            // 1. Line Chart (Trends)
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: {{ trendLabels|json_encode|raw }},
+                    datasets: [{
+                        label: 'New Tickets',
+                        data: {{ trendData|json_encode|raw }},
+                        borderColor: '#6f42c1',
+                        backgroundColor: 'rgba(111, 66, 193, 0.05)',
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#6f42c1',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { borderDash: [4, 4], color: '#f0f0f0' }, ticks: { stepSize: 1 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Bar Chart (Categories)
+            const catCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(catCtx, {
+                type: 'bar',
+                data: {
+                    labels: {{ chartLabels|json_encode|raw }},
+                    datasets: [{
+                        label: 'Tickets',
+                        data: {{ chartData|json_encode|raw }},
+                        backgroundColor: [
+                            '#e3f2fd', '#e8f5e9', '#fce4ec', '#f3e5f5', '#fff3e0'
+                        ],
+                        borderColor: [
+                             '#90caf9', '#a5d6a7', '#f48fb1', '#ce93d8', '#ffcc80'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, display: false },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 3. FullCalendar
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,listWeek'
+                },
+                height: 'auto',
+                aspectRatio: 1.8,
+                themeSystem: 'standard',
+                events: {{ calendarEvents|raw }},
+                eventClick: function(info) {
+                    if (info.event.url) {
+                        window.location.href = info.event.url;
+                        info.jsEvent.preventDefault();
+                    }
+                }
+            });
+            setTimeout(function() {
+                calendar.render(); // Ensure render after layout
+            }, 100);
+        });
+    </script>
+
+    <!-- Header Interactive Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeBtn = document.getElementById('theme-toggle-btn');
+            const themeIcon = themeBtn ? themeBtn.querySelector('i') : null;
+
+            if (themeBtn && themeIcon) {
+                // Ensure correct icon shows on first load if we are already in dark mode
+                if (document.body.classList.contains('dark-mode')) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                }
+
+                // Listen for clicks to visually toggle dark mode instantly
+                themeBtn.addEventListener('click', function() {
+                    const isDark = document.body.classList.toggle('dark-mode');
+                    
+                    // Critical Debug Log requested:
+                    console.log('Dark mode toggled via top bar button. Current UI state:', isDark ? 'Dark Mode' : 'Light Mode');
+                    
+                    if (isDark) {
+                        themeIcon.classList.remove('fa-moon');
+                        themeIcon.classList.add('fa-sun');
+                    } else {
+                        themeIcon.classList.remove('fa-sun');
+                        themeIcon.classList.add('fa-moon');
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

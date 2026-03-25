@@ -1,0 +1,26 @@
+<div class="table-responsive">
+    <table class="table table-hover table-sm align-middle">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Roles</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in data %}
+                <tr>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        {% for role in user.roles %}
+                            <span class="badge bg-info text-dark">{{ role }}</span>
+                        {% endfor %}
+                    </td>
+                    <td><span class="badge bg-success">Active</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="text-center">No active users found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

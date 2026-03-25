@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Admin - HelpDesk{% endblock %}</title>
+    <!-- Fonts: Standardizing Inter as the global font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Global Typography */
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: 15px; /* Added scaling reduction */
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Main background to make white cards pop */
+        .app-wrapper {
+            background-color: #f8fafc;
+        }
+
+        /* Sidebar Custom Styles */
+        .sidebar {
+            width: 280px;
+            min-width: 280px; /* Lock minimum width */
+            max-width: 280px; /* Lock maximum width */
+            flex-shrink: 0;   /* Prevent flexbox from crushing the sidebar */
+            background-color: #ffffff; /* Clean white sidebar */
+            border-right: 1px solid #e2e8f0; /* Subtle border */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-logo {
+            padding: 24px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #0f172a;
+            border-bottom: 1px solid transparent;
+        }
+        
+        .sidebar-nav {
+            padding: 12px 0;
+            flex-grow: 1;
+        }
+        
+        /* Remove Bullets */
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        /* Sidebar Links Base */
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        /* Hover State - Light Purple */
+        .sidebar-link:hover {
+            background-color: #f3e8ff; /* Light purple bg */
+            color: #7e22ce; /* Darker purple text for contrast */
+        }
+        
+        /* Active State - Bold Left Border */
+        .sidebar-link.active {
+            background-color: #f3e8ff;
+            color: #7e22ce;
+            border-left: 3px solid #7e22ce; /* Bold left border */
+            font-weight: 600;
+        }
+
+        /* --- Dark Mode Theme Overrides --- */
+        body.dark-mode {
+            background-color: #0f172a; /* Deep navy background */
+            color: #f8fafc; /* Crisp white text */
+        }
+        body.dark-mode .app-wrapper {
+            background-color: #0f172a;
+        }
+
+        /* Dark Sidebar */
+        body.dark-mode .sidebar {
+            background-color: #1e293b;
+            border-right: 1px solid #334155;
+        }
+        body.dark-mode .sidebar-logo {
+            color: #f8fafc;
+        }
+        body.dark-mode .sidebar-link {
+            color: #cbd5e1; /* Soft gray-blue links */
+        }
+        body.dark-mode .sidebar-link:hover,
+        body.dark-mode .sidebar-link.active {
+            background-color: #334155;
+            color: #a855f7; /* Keep the vibrant purple glow */
+            border-left: 3px solid #a855f7;
+        }
+
+        /* Dark Cards & Tables */
+        body.dark-mode .card,
+        body.dark-mode .settings-card,
+        body.dark-mode .chart-card,
+        body.dark-mode .bg-light,
+        body.dark-mode .table-custom,
+        body.dark-mode .table-responsive table {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        
+        /* Force Headings to White */
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, 
+        body.dark-mode h4, body.dark-mode h5, body.dark-mode .text-dark {
+            color: #f8fafc !important;
+        }
+
+        /* --- Minimalist Text-Only Action Pills --- */
+        .action-pill {
+            display: inline-block !important; /* Critical to prevent native link collapse */
+            padding: 6px 12px;
+            font-size: 0.7rem;      /* Small, elegant */
+            font-weight: 700;       /* Bold impact */
+            text-transform: uppercase; /* Guaranteed uppercase display */
+            letter-spacing: 1px;    /* Clean typography tracking */
+            border-radius: 6px;     /* Subtle pill edge */
+            text-decoration: none !important; /* Strip blue underline */
+            transition: all 0.2s ease;
+            margin: 0 5px !important; /* Forced separation */
+        }
+
+        /* Vibrant Indigo View (0.1 to 0.2 opacity on hover) */
+        .action-pill-view { color: #6366f1 !important; background-color: rgba(99, 102, 241, 0.1) !important; }
+        .action-pill-view:hover { background-color: rgba(99, 102, 241, 0.2) !important; color: #4f46e5 !important; }
+
+        /* Warm Amber Edit */
+        .action-pill-edit { color: #f59e0b !important; background-color: rgba(245, 158, 11, 0.1) !important; }
+        .action-pill-edit:hover { background-color: rgba(245, 158, 11, 0.2) !important; color: #d97706 !important; }
+
+        /* Crisp Red Delete */
+        .action-pill-delete { color: #ef4444 !important; background-color: rgba(239, 68, 68, 0.1) !important; }
+        .action-pill-delete:hover { background-color: rgba(239, 68, 68, 0.2) !important; color: #dc2626 !important; }
+
+        /* Dark Mode Contrast Lifting */
+        body.dark-mode .action-pill-view { color: #818cf8 !important; background-color: rgba(129, 140, 248, 0.15) !important; }
+        body.dark-mode .action-pill-view:hover { background-color: rgba(129, 140, 248, 0.25) !important; }
+        
+        body.dark-mode .action-pill-edit { color: #fbbf24 !important; background-color: rgba(251, 191, 36, 0.15) !important; }
+        body.dark-mode .action-pill-edit:hover { background-color: rgba(251, 191, 36, 0.25) !important; }
+        
+        body.dark-mode .action-pill-delete { color: #f87171 !important; background-color: rgba(248, 113, 113, 0.15) !important; }
+        body.dark-mode .action-pill-delete:hover { background-color: rgba(248, 113, 113, 0.25) !important; }
+    </style>
+    
+    {% block stylesheets %}{% endblock %}
+</head>
+
+<body class="{{ app.user and app.user.theme == 'dark' ? 'dark-mode' : '' }}">
+
+    <!-- AUTH LAYOUT -->
+    <div class="d-flex h-100 app-wrapper">
+        <!-- Included Sidebar -->
+        {% include 'admin/sidebar.html.twig' %}
+        
+        <main class="main-content flex-grow-1 p-4" style="overflow-y: auto; height: 100vh;">
+            <!-- Wrapper for absolute max-width -->
+            <div style="max-width: 1440px; margin: 0 auto; width: 100%;">
+                
+                <!-- Flash Messages -->
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+                {% for message in app.flashes('error') %}
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+                
+                {% block body %}{% endblock %}
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle (with Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Init tooltips/popovers if needed
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    </script>
+</body>
+</html>

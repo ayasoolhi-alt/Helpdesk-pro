@@ -1,0 +1,53 @@
+<div class="sidebar">
+    <h2 class="logo">HelpDesk</h2>
+
+    <ul class="menu">
+        <li>
+            <a href="{{ path('app_dashboard') }}" class="{{ app.request.route == 'app_dashboard' ? 'active' : '' }}">
+                🏠 Home
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ path('ticket_index') }}" class="{{ app.request.route in ['ticket_index', 'ticket_show', 'ticket_new'] ? 'active' : '' }}">
+                🧾 My Tickets
+            </a>
+        </li>
+
+        {% if is_granted('ROLE_ADMIN') %}
+            <li>
+                <a href="{{ path('admin_settings_users') }}" class="{{ app.request.route == 'admin_settings_users' ? 'active' : '' }}">
+                    👥 Users
+                </a>
+            </li>
+        {% endif %}
+
+        <li>
+            <a href="{{ path('ticket_new') }}" class="{{ app.request.route == 'ticket_new' ? 'active' : '' }}">
+                ➕ Create Ticket
+            </a>
+        </li>
+
+        <li class="separator"></li>
+
+        <li>
+            <a href="{{ path('user_settings') }}" class="{{ app.request.route == 'user_settings' ? 'active' : '' }}">
+                ⚙️ Settings
+            </a>
+        </li>
+
+        {% if is_granted('ROLE_ADMIN') %}
+             <li>
+                <a href="{{ path('admin_settings_general') }}" class="{{ app.request.route == 'admin_settings_general' ? 'active' : '' }}">
+                    🔧 Admin Config
+                </a>
+            </li>
+        {% endif %}
+
+        <li>
+            <a href="{{ path('app_logout') }}">
+                🚪 Logout
+            </a>
+        </li>
+    </ul>
+</div>

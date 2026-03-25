@@ -1,0 +1,182 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{{ path('ticket_index') }}" class="btn btn-purple-outline fw-bold">
+            <i class="fas fa-arrow-left me-2"></i> {{ '← Back to My Tickets' }}
+        </a>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <!-- Header -->
+        <div class="card-header bg-white border-bottom p-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h5 class="text-muted text-uppercase small fw-bold mb-1">Ticket #{{ ticket.id }}</h5>
+                    <h2 class="fw-bold text-dark mb-0">{{ ticket.title }}</h2>
+                </div>
+                <div class="text-end">
+                     <span class="text-muted small fw-bold me-2">Current Status:</span>
+                     {% set statusClass = 'bg-secondary' %}
+                    {% if ticket.status == 'OPEN' %}
+                        {% set statusClass = 'bg-warning text-dark' %}
+                    {% elseif ticket.status == 'IN_PROGRESS' %}
+                        {% set statusClass = 'bg-info text-dark' %}
+                    {% elseif ticket.status == 'CLOSED' %}
+                        {% set statusClass = 'bg-success' %}
+                    {% endif %}
+                    <span class="badge {{ statusClass }} px-3 py-2 rounded-pill fs-6 mb-2">
+                        {{ ticket.status }}
+                    </span>
+                    <br>
+                    <span class="text-muted small">{{ ticket.createdAt|date('d M Y, H:i') }}</span>
+                </div>
+            </div>
+
+            <!-- Meta Tags -->
+            <div class="mt-3 d-flex align-items-center gap-2">
+                <span class="text-muted small fw-bold">Ticket Priority:</span>
+                {% set priorityClass = 'bg-secondary' %}
+                {% if ticket.priority == 'High' %}
+                    {% set priorityClass = 'bg-danger' %}
+                {% elseif ticket.priority == 'Medium' %}
+                    {% set priorityClass = 'bg-warning text-dark' %}
+                {% elseif ticket.priority == 'Low' %}
+                    {% set priorityClass = 'bg-info text-dark' %}
+                {% endif %}
+                <span class="badge {{ priorityClass }} rounded-pill">
+                    <i class="fas fa-signal me-1"></i> {{ ticket.priority }}
+                </span>
+
+                <span class="text-muted small fw-bold ms-3">Category:</span>
+                <span class="badge bg-light text-dark border rounded-pill">
+                    <i class="fas fa-tag me-1"></i> {{ ticket.ticketCategory.name|default('General') }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Body / Conversation Timeline -->
+        <div class="card-body bg-light p-4">
+            
+            <h6 class="text-purple fw-bold mb-3 ms-1">Problem Description</h6>
+
+            <!-- Original Description (User Message) -->
+            <div class="timeline-item d-flex gap-3 mb-4">
+                <div class="avatar flex-shrink-0">
+                    <div class="rounded-circle bg-purple-light d-flex align-items-center justify-content-center text-purple fw-bold" style="width: 50px; height: 50px;">
+                        U
+                    </div>
+                </div>
+                <div class="message-content flex-grow-1">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong>{{ ticket.owner.email }}</strong>
+                        <small class="text-muted">{{ ticket.createdAt|date('H:i') }}</small>
+                    </div>
+                    <div class="card border-0 shadow-sm rounded-4 rounded-top-0 p-3 bg-white">
+                        <p class="mb-0 text-dark">{{ ticket.description|nl2br }}</p>
+                    </div>
+                    
+                    <!-- Attachments -->
+                    {% if ticket.filename %}
+                        <div class="mt-3">
+                             <span class="text-muted small fw-bold mb-2 d-block">Provided Attachment:</span>
+                             {% set extension = ticket.filename|split('.')|last|lower %}
+                             {% if extension in ['jpg', 'jpeg', 'png', 'gif'] %}
+                                <div class="mb-2">
+                                    <img src="{{ asset('uploads/tickets/' ~ ticket.filename) }}" class="img-fluid rounded shadow-sm" style="max-width: 300px;">
+                                </div>
+                             {% endif %}
+                            <a href="{{ asset('uploads/tickets/' ~ ticket.filename) }}" target="_blank" class="btn btn-sm btn-light border rounded-pill text-purple fw-bold">
+                                <i class="fas fa-download me-1"></i> Download Attachment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- COMMENTS LOOP -->
+            {% if ticket.comments is defined %}
+            {% for comment in ticket.comments %}
+                 <div class="timeline-item d-flex gap-3 mb-4">
+                    <div class="avatar flex-shrink-0">
+                         {% if 'ROLE_ADMIN' in comment.author.roles %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white fw-bold" style="width: 50px; height: 50px;">
+                                A
+                            </div>
+                        {% else %}
+                             <div class="rounded-circle bg-purple-light d-flex align-items-center justify-content-center text-purple fw-bold" style="width: 50px; height: 50px;">
+                                U
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="message-content flex-grow-1">
+                        <div class="d-flex justify-content-between mb-1">
+                            <div>
+                                <strong>{{ comment.author.email }}</strong>
+                                {% if 'ROLE_ADMIN' in comment.author.roles %}
+                                    <span class="badge bg-secondary ms-1" style="font-size: 0.7em;">Admin</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ comment.createdAt|date('d M, H:i') }}</small>
+                        </div>
+                        <div class="card border-0 shadow-sm rounded-4 rounded-top-0 p-3 {{ 'ROLE_ADMIN' in comment.author.roles ? 'bg-light' : 'bg-white' }}">
+                            <p class="mb-0 text-dark">{{ comment.content|nl2br }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            {% endif %}
+
+
+            <!-- REPLY FORM -->
+            <div class="timeline-item d-flex gap-3 mb-4 mt-5 pt-3 border-top">
+                <div class="avatar flex-shrink-0">
+                     <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-muted fw-bold border" style="width: 50px; height: 50px;">
+                        <i class="fas fa-reply"></i>
+                    </div>
+                </div>
+                <div class="message-content flex-grow-1">
+                    <h6 class="fw-bold mb-3">Add a Reply</h6>
+                    {{ form_start(commentForm) }}
+                        <div class="mb-3">
+                            {{ form_widget(commentForm.content) }}
+                        </div>
+                        <div class="text-end">
+                            {{ form_widget(commentForm.submit) }}
+                        </div>
+                    {{ form_end(commentForm) }}
+                </div>
+            </div>
+
+
+            <!-- Placeholder for Admin Response (Static for now/Future) -->
+             {% if ticket.status == 'CLOSED' %}
+             <div class="timeline-item d-flex gap-3 mb-4 justify-content-center">
+                 <span class="badge bg-secondary rounded-pill px-3">Ticket Closed</span>
+             </div>
+             {% endif %}
+        </div>
+        
+        <!-- Footer / Actions -->
+         {% if is_granted('ROLE_ADMIN') %}
+        <div class="card-footer bg-white p-3 border-top">
+            <h6 class="fw-bold mb-3">Admin Actions</h6>
+            <div class="d-flex gap-2">
+                 <a href="{{ path('ticket_change_status', {id: ticket.id, status: 'OPEN'}) }}" class="btn btn-sm btn-outline-warning rounded-pill">Mark Open</a>
+                 <a href="{{ path('ticket_change_status', {id: ticket.id, status: 'IN_PROGRESS'}) }}" class="btn btn-sm btn-outline-info rounded-pill">Mark In Progress</a>
+                 <a href="{{ path('ticket_change_status', {id: ticket.id, status: 'CLOSED'}) }}" class="btn btn-sm btn-outline-success rounded-pill">Mark Closed</a>
+                 <div class="vr"></div>
+                 <a href="{{ path('ticket_edit', {id: ticket.id}) }}" class="btn btn-sm btn-outline-secondary rounded-pill">Edit</a>
+                 <a href="{{ path('ticket_delete', {id: ticket.id}) }}" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Delete this ticket?')">Delete</a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

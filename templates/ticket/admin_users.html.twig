@@ -1,0 +1,110 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/table.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<h1>Users Tickets</h1>
+
+{# ===== FILTER BAR (SAME AS MY TICKETS) ===== #}
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+
+        <input type="text"
+               name="q"
+               placeholder="Rechercher par ID ou titre"
+               value="{{ q ?? '' }}">
+
+        <select name="status">
+            <option value=""> All Status </option>
+            <option value="OPEN" {{ status == 'OPEN' ? 'selected' : '' }}>
+                {{ 'status.open'|trans }}
+            </option>
+            <option value="IN_PROGRESS" {{ status == 'IN_PROGRESS' ? 'selected' : '' }}>
+                {{ 'status.in_progress'|trans }}
+            </option>
+            <option value="CLOSED" {{ status == 'CLOSED' ? 'selected' : '' }}>
+                {{ 'status.closed'|trans }}
+            </option>
+        </select>
+
+        <select name="date">
+            <option value="">Toutes les dates</option>
+            <option value="today" {{ date == 'today' ? 'selected' : '' }}>Aujourd’hui</option>
+            <option value="week" {{ date == 'week' ? 'selected' : '' }}>Cette semaine</option>
+            <option value="month" {{ date == 'month' ? 'selected' : '' }}>Ce mois</option>
+            <option value="year" {{ date == 'year' ? 'selected' : '' }}>Cette année</option>
+        </select>
+
+        <button type="submit" class="btn-primary">
+            🔍 {{ 'action.search'|trans }}
+        </button>
+
+    </form>
+</div>
+
+{# ===== TABLE ===== #}
+<div class="table-wrapper">
+    <table class="tickets-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>{{ 'ticket.title'|trans }}</th>
+                <th>{{ 'ticket.status'|trans }}</th>
+                <th>{{ 'ticket.priority'|trans }}</th>
+                <th>{{ 'ticket.created_at'|trans }}</th>
+                <th>{{ 'ticket.actions'|trans }}</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket.owner.email }}</td>
+
+                <td>{{ ticket.title }}</td>
+
+                <td>
+                    <span class="badge badge-{{ ticket.status|lower }}">
+                        {{ ('status.' ~ ticket.status|lower)|trans }}
+                    </span>
+                </td>
+
+                <td>{{ ticket.priority }}</td>
+
+                <td>{{ ticket.createdAt|date('Y-m-d H:i') }}</td>
+
+                {# ===== ACTIONS (SAME AS MY TICKETS) ===== #}
+                <td class="actions text-center align-middle">
+                    <div class="d-flex justify-content-center align-items-center">
+                        <a href="{{ path('ticket_show', {id: ticket.id}) }}" class="action-pill action-pill-view">
+                            {{ 'action.view'|trans }}
+                        </a>
+
+                        <a href="{{ path('ticket_edit', {id: ticket.id}) }}" class="action-pill action-pill-edit">
+                            {{ 'action.edit'|trans }}
+                        </a>
+
+                        <a href="{{ path('ticket_delete', {id: ticket.id}) }}"
+                           onclick="return confirm('{{ 'action.confirm_delete'|trans }}')"
+                           class="action-pill action-pill-delete">
+                            {{ 'action.delete'|trans }}
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">
+                    {{ 'ticket.no_results'|trans }}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

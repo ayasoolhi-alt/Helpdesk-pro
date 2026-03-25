@@ -1,0 +1,367 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block body %}
+    <style>
+        /* Force table visibility & vertical alignment */
+        .table td, .table th, .table strong { 
+            color: #000000 !important; 
+            background-color: transparent !important;
+            display: table-cell !important;
+            vertical-align: middle !important; /* Vertical center alignment */
+        }
+        
+        /* Custom Button Styles */
+        .btn-edit-role { 
+            background-color: #0d6efd !important; /* Blue */
+            color: #ffffff !important; 
+            padding: 5px 12px; 
+            border-radius: 6px; 
+            text-decoration: none; 
+            display: inline-block; 
+            font-weight: 500; 
+            border: none; 
+        }
+        
+        .btn-deactivate { 
+            background-color: #dc3545 !important; /* Red */
+            color: #ffffff !important; 
+            padding: 5px 12px; 
+            border-radius: 6px; 
+            text-decoration: none; 
+            display: inline-block; 
+            font-weight: 500; 
+            border: none; 
+        }
+
+        .btn-purple-gradient {
+            background: linear-gradient(135deg, #6f42c1, #a180ff) !important;
+            color: #ffffff !important;
+            font-weight: bold !important;
+            border: none !important;
+            padding: 10px 20px !important;
+            border-radius: 8px !important;
+            transition: all 0.3s ease !important;
+        }
+
+        /* Badge Styles */
+        .badge-role-admin {
+            background-color: #ffc107 !important; /* Gold/Yellow */
+            color: #000 !important;
+        }
+        .badge-role-user {
+            background-color: #0d6efd !important; /* Blue */
+            color: #fff !important;
+        }
+            background-color: #6c757d !important; /* Grey */
+            color: #fff !important;
+        }
+        .btn-purple-outline {
+            border: 2px solid #6f42c1 !important;
+            color: #6f42c1 !important;
+            background: transparent !important;
+            transition: all 0.3s ease !important;
+        }
+        .btn-purple-outline:hover {
+            background: #6f42c1 !important;
+            color: #ffffff !important;
+        }
+    </style>
+
+    <div class="row mb-4 align-items-center">
+        <div class="col">
+            <h1 class="h3 mb-0">👥 Manage Users</h1>
+            <span class="text-muted">View and manage registered system users</span>
+        </div>
+        <div class="col-auto">
+            <!-- Placeholder for potential "Add User" or other top-level actions -->
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-custom mb-0 text-center align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="py-3" style="width: 80px;">ID</th>
+                            <th class="py-3" style="width: 100px;">Status</th>
+                            <th class="py-3 text-start ps-4">Username</th>
+                            <th class="py-3">Roles</th>
+                            <th class="py-3 text-start">Email</th>
+                            <th class="py-3" style="width: 220px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            <tr class="{% if not user.isActive %}table-secondary opacity-75{% endif %}">
+                                <td class="fw-bold">
+                                    #{{ user.id }}
+                                </td>
+                                <td>
+                                    {% if user.isActive %}
+                                        <i class="fas fa-circle text-success" title="Active"></i>
+                                    {% else %}
+                                        <i class="fas fa-circle text-danger" title="Inactive"></i>
+                                    {% endif %}
+                                </td>
+                                <td class="text-start ps-4 fw-bold">
+                                    {{ user.fullName|default('N/A') }}
+                                </td>
+                                <td>
+                                    {# Roles Badge Logic #}
+                                    {% for role in user.roles %}
+                                        {% if role == 'ROLE_ADMIN' %}
+                                            <span class="badge badge-role-admin">ADMIN</span>
+                                        {% elseif role == 'ROLE_USER' %}
+                                            <span class="badge badge-role-user">USER</span>
+                                        {% else %}
+                                            <span class="badge badge-role-other">{{ role|replace({'ROLE_': ''}) }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </td>
+                                <td class="text-start">
+                                    {{ user.email }}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {# Actions Buttons #}
+                                        <button type="button" class="btn-edit-role me-2" 
+                                                data-id="{{ user.id }}" 
+                                                data-fullname="{{ user.fullName|default(user.email) }}"
+                                                data-roles="{{ user.roles|json_encode }}"
+                                                title="Edit Role">
+                                            <i class="fas fa-user-tag"></i> Edit Role
+                                        </button>
+                                        
+                                        {% if user.isActive %}
+                                            <button type="button" class="btn-deactivate" 
+                                                    data-id="{{ user.id }}" 
+                                                    data-fullname="{{ user.fullName|default(user.email) }}"
+                                                    data-action="deactivate"
+                                                    title="Deactivate Account">
+                                                <i class="fas fa-ban"></i> Deactivate
+                                            </button>
+                                        {% else %}
+                                            <button type="button" class="btn btn-success" style="padding: 5px 12px; border-radius: 6px; font-weight: 500; border: none;"
+                                                    onclick="openToggleModal(this)"
+                                                    data-id="{{ user.id }}" 
+                                                    data-fullname="{{ user.fullName|default(user.email) }}"
+                                                    data-action="activate"
+                                                    title="Activate Account">
+                                                <i class="fas fa-check-circle"></i> Activate
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="py-5 text-center text-muted">
+                                    <i class="fas fa-users fa-3x mb-3 text-secondary opacity-50"></i>
+                                    <p class="mb-0">No users found.</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{{ path('admin_settings_general') }}" class="btn btn-purple-outline fw-bold px-4 py-2">
+            <i class="fas fa-arrow-left me-2"></i> Back to Settings
+        </a>
+    </div>
+
+    <!-- Edit Role Modal -->
+    <div class="modal fade" id="editRoleModal" tabindex="-1" aria-labelledby="editRoleModalLabel" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header custom-modal-header">
+                    <h5 class="modal-title fw-bold text-dark" id="editRoleModalLabel">
+                        <i class="fas fa-user-tag me-2 text-primary"></i> Modifier le Rôle
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editRoleForm" method="post" action="">
+                    <div class="modal-body custom-modal-body">
+                        <p class="text-muted mb-3">Modification des droits pour <strong id="modal-user-fullname" class="text-dark">User</strong></p>
+                        
+                        <div class="mb-3">
+                            <label for="role-select" class="form-label fw-bold text-secondary">Sélectionner un Rôle principal</label>
+                            <select class="form-select form-select-lg border-2" id="role-select" name="role" required style="border-radius: 8px;">
+                                <option value="ROLE_USER">Utilisateur (ROLE_USER)</option>
+                                <option value="ROLE_ADMIN">Administrateur (ROLE_ADMIN)</option>
+                            </select>
+                            <div class="form-text mt-2">
+                                <i class="fas fa-info-circle me-1"></i> L'administrateur a accès complet aux paramètres.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer custom-modal-footer">
+                        <button type="button" class="btn btn-cancel-modal px-4" data-bs-dismiss="modal">
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-purple-gradient px-4">
+                            <i class="fas fa-save me-1"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toggle Status Modal (Shared for Activate/Deactivate) -->
+    <div class="modal fade" id="toggleStatusModal" tabindex="-1" aria-labelledby="toggleStatusModalLabel" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal-content" id="toggle-modal-content">
+                <div class="modal-header text-white" id="toggle-modal-header" style="border-top-left-radius: 10px; border-top-right-radius: 10px;">
+                    <h5 class="modal-title fw-bold" id="toggleStatusModalLabel">
+                        <!-- JS replaced -->
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="toggleStatusForm" method="post" action="">
+                    <div class="modal-body custom-modal-body text-center py-4">
+                        <i id="toggle-icon" class="fas fa-4x mb-3 opacity-50"></i>
+                        <h4 class="h5 mb-3">Êtes-vous sûr de vouloir continuer ?</h4>
+                        <p class="text-muted mb-0" id="toggle-message-text">
+                            <!-- JS replaced -->
+                        </p>
+                    </div>
+                    <div class="modal-footer custom-modal-footer bg-light justify-content-center">
+                        <button type="button" class="btn btn-secondary px-4 me-2" data-bs-dismiss="modal">
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn px-4 fw-bold" id="toggle-submit-btn">
+                            <!-- JS replaced -->
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Edit Role Modal Handling ---
+            var editRoleButtons = document.querySelectorAll('.btn-edit-role');
+            var editRoleModalEl = document.getElementById('editRoleModal');
+            var editRoleModal = new bootstrap.Modal(editRoleModalEl);
+            var editRoleForm = document.getElementById('editRoleForm');
+            var modalUserFullname = document.getElementById('modal-user-fullname');
+            var roleSelect = document.getElementById('role-select');
+            
+            // Route base: /admin/settings/users/edit-role/{id}
+            var baseEditRoleUrl = "{{ path('admin_settings_users_edit_role', {'id': 0}) }}";
+            baseEditRoleUrl = baseEditRoleUrl.substring(0, baseEditRoleUrl.lastIndexOf('/') + 1);
+
+            editRoleButtons.forEach(function(button) {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var userId = this.getAttribute('data-id');
+                    var fullName = this.getAttribute('data-fullname');
+                    var userRoles = JSON.parse(this.getAttribute('data-roles'));
+                    
+                    modalUserFullname.textContent = fullName;
+                    editRoleForm.action = baseEditRoleUrl + userId;
+                    
+                    if (userRoles.includes('ROLE_ADMIN')) {
+                        roleSelect.value = 'ROLE_ADMIN';
+                    } else {
+                        roleSelect.value = 'ROLE_USER';
+                    }
+
+                    editRoleModal.show();
+                });
+            });
+
+            // --- Toggle Status Modal Handling ---
+            // We use a global helper or attach listeners. Let's attach listeners to all trigger buttons.
+            // Note: I added 'onclick="openToggleModal(this)"' to the activate button above as a quick definition,
+            // but consistency using class selectors is better.
+            var toggleButtons = document.querySelectorAll('.btn-deactivate, .btn-success[data-action="activate"]');
+            
+            var toggleModalEl = document.getElementById('toggleStatusModal');
+            var toggleModal = new bootstrap.Modal(toggleModalEl);
+            var toggleForm = document.getElementById('toggleStatusForm');
+            var toggleHeader = document.getElementById('toggle-modal-header');
+            var toggleContent = document.getElementById('toggle-modal-content');
+            var toggleIcon = document.getElementById('toggle-icon');
+            var toggleMessage = document.getElementById('toggle-message-text');
+            var toggleSubmitBtn = document.getElementById('toggle-submit-btn');
+            var toggleLabel = document.getElementById('toggleStatusModalLabel');
+
+            // Route base: /admin/settings/users/toggle-status/{id}
+            var baseToggleUrl = "{{ path('admin_settings_users_toggle_status', {'id': 0}) }}";
+            baseToggleUrl = baseToggleUrl.substring(0, baseToggleUrl.lastIndexOf('/') + 1);
+
+            toggleButtons.forEach(function(button) {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var userId = this.getAttribute('data-id');
+                    var fullName = this.getAttribute('data-fullname');
+                    var action = this.getAttribute('data-action'); // 'activate' or 'deactivate'
+
+                    toggleForm.action = baseToggleUrl + userId;
+
+                    console.log('Toggle Action:', action, userId);
+
+                    if (action === 'deactivate') {
+                        // Set Red/Warning Theme
+                        toggleContent.classList.add('border-danger');
+                        toggleContent.classList.remove('border-success');
+                        
+                        toggleHeader.classList.add('bg-danger');
+                        toggleHeader.classList.remove('bg-success');
+                        
+                        toggleIcon.className = 'fas fa-user-slash fa-4x text-danger mb-3 opacity-50';
+                        toggleSubmitBtn.className = 'btn btn-danger px-4 fw-bold';
+                        
+                        toggleLabel.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i> Désactiver l\'utilisateur ?';
+                        toggleMessage.innerHTML = 'Vous êtes sur le point de désactiver le compte de <strong class="text-dark">' + fullName + '</strong>.<br>L\'utilisateur ne pourra plus se connecter.';
+                        toggleSubmitBtn.innerHTML = '<i class="fas fa-ban me-1"></i> Oui, Désactiver';
+                        
+                    } else {
+                        // Set Green/Success Theme
+                        toggleContent.classList.add('border-success');
+                        toggleContent.classList.remove('border-danger');
+                        
+                        toggleHeader.classList.add('bg-success');
+                        toggleHeader.classList.remove('bg-danger');
+                        
+                        toggleIcon.className = 'fas fa-user-check fa-4x text-success mb-3 opacity-50';
+                        toggleSubmitBtn.className = 'btn btn-success px-4 fw-bold';
+                        
+                        toggleLabel.innerHTML = '<i class="fas fa-check-circle me-2"></i> Réactiver l\'utilisateur ?';
+                        toggleMessage.innerHTML = 'Vous êtes sur le point de réactiver le compte de <strong class="text-dark">' + fullName + '</strong>.<br>L\'utilisateur pourra à nouveau se connecter.';
+                        toggleSubmitBtn.innerHTML = '<i class="fas fa-check me-1"></i> Oui, Réactiver';
+                    }
+
+                    toggleModal.show();
+                });
+            });
+        });
+        
+        // Helper function if inline onclick is used (cleanup safe)
+        window.openToggleModal = function(el) {
+            // Logic is handled by event listeners above if the selector matches.
+            // If the element was added dynamically or selector missed, this could be a fallback.
+            // Current implementation uses querySelectorAll on page load.
+        };
+    </script>
+
+{% endblock %}

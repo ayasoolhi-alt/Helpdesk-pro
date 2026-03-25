@@ -1,0 +1,100 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Activity Logs{% endblock %}
+
+{% block body %}
+    <style>
+        .table td, .table th {
+            vertical-align: middle;
+        }
+        .btn-purple-gradient {
+            background: linear-gradient(135deg, #6f42c1, #a180ff) !important;
+            color: #ffffff !important;
+            border: none;
+        }
+        .text-purple {
+            color: #6f42c1;
+        }
+        .badge-purple {
+            background-color: #6f42c1;
+            color: white;
+        }
+    </style>
+
+    <div class="row mb-4 align-items-center">
+        <div class="col">
+            <h1 class="h3 mb-0">📜 System Activity Logs</h1>
+            <span class="text-muted">Monitor all administrative actions and system events</span>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-sm btn-outline-secondary" onclick="window.location.reload();">
+                <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Logs Table Card -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 text-center">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="py-3" style="width: 80px;">ID</th>
+                            <th class="py-3 text-start ps-4">User</th>
+                            <th class="py-3 text-start">Action</th>
+                            <th class="py-3" style="width: 200px;">Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td class="text-secondary">#{{ log.id }}</td>
+                                <td class="text-start ps-4 fw-bold">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-light rounded-circle text-purple me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <i class="fas fa-user-shield small"></i>
+                                        </div>
+                                        <span>{{ log.user.email|default('Unknown') }}</span>
+                                    </div>
+                                </td>
+                                <td class="text-start">
+                                    {% if 'created' in log.action|lower or 'added' in log.action|lower %}
+                                        <i class="fas fa-plus-circle text-success me-2"></i>
+                                    {% elseif 'updated' in log.action|lower or 'edited' in log.action|lower %}
+                                        <i class="fas fa-pen text-warning me-2"></i>
+                                    {% elseif 'deleted' in log.action|lower or 'removed' in log.action|lower %}
+                                        <i class="fas fa-trash text-danger me-2"></i>
+                                    {% elseif 'login' in log.action|lower %}
+                                        <i class="fas fa-sign-in-alt text-info me-2"></i>
+                                    {% else %}
+                                        <i class="fas fa-info-circle text-secondary me-2"></i>
+                                    {% endif %}
+                                    
+                                    {{ log.action }}
+                                </td>
+                                <td class="text-muted">
+                                    <i class="far fa-clock me-1"></i>
+                                    {{ log.createdAt|date('d M Y, H:i') }}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="py-5 text-center text-muted">
+                                    <i class="fas fa-clipboard-list fa-3x mb-3 text-secondary opacity-50"></i>
+                                    <p class="mb-0">No activity logs found.</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{{ path('app_dashboard') }}" class="btn btn-purple-outline fw-bold px-4 py-2">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+{% endblock %}

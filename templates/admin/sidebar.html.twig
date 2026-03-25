@@ -1,0 +1,74 @@
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <i class="fa-solid fa-headset me-2 text-primary"></i> HelpDesk
+    </div>
+
+    <nav class="sidebar-nav">
+        <ul>
+            <li>
+                <!-- Main dashboard controller handles both roles under 'app_dashboard' -->
+                <a href="{{ path('app_dashboard') }}" 
+                   class="sidebar-link {{ app.request.get('_route') == 'app_dashboard' ? 'active' : '' }}">
+                    <i class="fa-solid fa-house fa-fw"></i> {{ 'sidebar.home'|trans }}
+                </a>
+            </li>
+            <li>
+                <a href="{{ path('ticket_index') }}" 
+                   class="sidebar-link {{ app.request.get('_route') starts with 'ticket_' and app.request.get('_route') != 'admin_users_tickets' ? 'active' : '' }}">
+                    <i class="fa-solid fa-ticket fa-fw"></i> {{ 'sidebar.assigned_to_me'|trans }}
+                </a>
+            </li>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <li class="my-3"><hr class="text-muted opacity-25 mx-4"></li>
+                <li class="px-4 text-muted small fw-bold text-uppercase mb-2" style="letter-spacing: 1px;">{{ 'sidebar.admin'|trans }}</li>
+                <li>
+                    <a href="{{ path('admin_users_tickets') }}" 
+                       class="sidebar-link {{ app.request.get('_route') == 'admin_users_tickets' ? 'active' : '' }}">
+                        <i class="fa-solid fa-users fa-fw"></i> {{ 'sidebar.all_tickets'|trans }}
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('admin_settings_users') }}" 
+                       class="sidebar-link {{ app.request.get('_route') == 'admin_settings_users' ? 'active' : '' }}">
+                        <i class="fa-solid fa-users-cog fa-fw"></i> {{ 'sidebar.manage_users'|trans }}
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('admin_settings_categories') }}" 
+                       class="sidebar-link {{ app.request.get('_route') == 'admin_settings_categories' ? 'active' : '' }}">
+                        <i class="fa-solid fa-folder-open fa-fw"></i> {{ 'sidebar.categories'|trans }}
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('admin_settings_logs') }}" 
+                       class="sidebar-link {{ app.request.get('_route') == 'admin_settings_logs' ? 'active' : '' }}">
+                        <i class="fa-solid fa-file-invoice fa-fw"></i> {{ 'sidebar.system_logs'|trans }}
+                    </a>
+                </li>
+            {% endif %}
+
+            <li>
+                <a href="{{ path('ticket_new') }}" 
+                   class="sidebar-link {{ app.request.get('_route') == 'ticket_new' ? 'active' : '' }}">
+                    <i class="fa-solid fa-plus-circle fa-fw"></i> {{ 'sidebar.create_ticket'|trans }}
+                </a>
+            </li>
+
+            <li class="my-3"><hr class="text-muted opacity-25 mx-4"></li>
+
+            <li>
+                <a href="{{ path('user_settings') }}" 
+                   class="sidebar-link {{ app.request.get('_route') == 'user_settings' ? 'active' : '' }}">
+                    <i class="fa-solid fa-gear fa-fw"></i> {{ 'sidebar.settings'|trans }}
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ path('app_logout') }}" class="sidebar-link text-danger mt-2">
+                    <i class="fa-solid fa-arrow-right-from-bracket fa-fw"></i> {{ 'sidebar.logout'|trans }}
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>

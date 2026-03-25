@@ -1,0 +1,60 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Create Ticket{% endblock %}
+
+{% block body %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card form-card shadow-lg" style="width: 100%; max-width: 600px; border: none; border-radius: 15px;">
+        <div class="card-header text-center" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; border-top-left-radius: 15px; border-top-right-radius: 15px; padding: 20px;">
+            <h2 class="mb-0" style="font-weight: 600;">Create New Ticket</h2>
+            <p class="mb-0" style="opacity: 0.9;">We are here to help!</p>
+        </div>
+        <div class="card-body p-4 p-md-5">
+            {{ form_start(form) }}
+            
+            <div class="mb-3">
+                {{ form_label(form.title, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                {{ form_widget(form.title) }}
+                {{ form_errors(form.title) }}
+            </div>
+
+            <div class="mb-3">
+                {{ form_label(form.description, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                {{ form_widget(form.description) }}
+                {{ form_errors(form.description) }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form_label(form.ticketCategory, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                    {{ form_widget(form.ticketCategory) }}
+                    {{ form_errors(form.ticketCategory) }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form_label(form.priority, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                    {{ form_widget(form.priority) }}
+                    {{ form_errors(form.priority) }}
+                </div>
+            </div>
+
+            <div class="mb-4">
+                {{ form_label(form.attachment, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                {{ form_widget(form.attachment) }}
+                {{ form_errors(form.attachment) }}
+                <small class="text-muted">Max size: 5MB (PDF or Image)</small>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-purple mt-3 btn-lg text-white" style="border-radius: 10px;">
+                    <i class="fas fa-paper-plane me-2"></i> Confirm & Create Ticket
+                </button>
+                <a href="{{ path('app_dashboard') }}" class="btn btn-light btn-lg" style="border-radius: 10px;">
+                    Cancel
+                </a>
+            </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}
